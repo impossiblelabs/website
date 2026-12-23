@@ -16,19 +16,15 @@ export type Project = {
 // Shipped products with real users, shown first and larger
 export const products: Project[] = [
   {
-    title: "CashOrTrash",
+    title: "firstlook",
     description:
-      "Guess what stuff costs. Bet a price range, not a number: the tighter the range, the bigger the score",
-    image: "/projects/cashortrash.png",
-    background: "#f6eadb",
-    markdown:
-      "https://raw.githubusercontent.com/OxMarco/CashOrTrash/refs/heads/master/README.md",
-    github: "https://github.com/OxMarco/CashOrTrash",
-    website: "https://cashortrash.fun",
-    appStore: "https://apps.apple.com/app/id6805992515",
-    googlePlay:
-      "https://play.google.com/store/apps/details?id=fun.cashortrash.app",
-    tags: ["App game"],
+      "Every new iGaming job in Europe, the moment it appears, read straight from 130+ employers' careers pages every hour",
+    image: "/projects/firstlook.png",
+    background: "#f7f8fb",
+    markdown: "/projects/firstlook.md",
+    github: "https://github.com/mtrumpiskis/firstlook",
+    website: "https://firstlookroles.com",
+    tags: ["Job board"],
   },
   {
     title: "Quiesco",
