@@ -1,4 +1,5 @@
-import { Apple, Github, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Apple, ChevronLeft, ChevronRight, Github, Play } from "lucide-react";
 import { Pill } from "@/components/Pill";
 import { SectionHeading } from "@/components/SectionHeading";
 import type { Project } from "@/data/projects";
@@ -9,6 +10,43 @@ interface ProductsProps {
 }
 
 export function Products({ items, onSelect }: ProductsProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  // The arrows show only while the row has more cards than fit
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      setCanPrev(row.scrollLeft > 1);
+      setCanNext(row.scrollLeft < max - 1);
+    };
+
+    update();
+    row.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    return () => {
+      row.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [items.length]);
+
+  const step = (direction: 1 | -1) => {
+    const row = rowRef.current;
+    const card = row?.firstElementChild;
+    if (!row || !card) return;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollBy({
+      left: direction * (card.getBoundingClientRect().width + gap),
+      behavior: calm ? "auto" : "smooth",
+    });
+  };
+
   return (
     <section id="products" className="scroll-mt-16 md:scroll-mt-[72px] border-t border-line">
       <div className="mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
@@ -16,7 +54,13 @@ export function Products({ items, onSelect }: ProductsProps) {
           title="Products"
           blurb="Shipped, and in people’s hands"
         />
-        <div className="grid gap-6 md:grid-cols-3">
+        {/* One row that scrolls sideways: three cards on a desktop, two on a tablet, one and a peek of the next on a phone.
+            Below md the row runs to the screen edges, so the peek is cut by the screen and not by the gutter */}
+        <div
+          ref={rowRef}
+          id="products-row"
+          className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {items.map((project) => (
             <ProductCard
               key={project.title}
@@ -25,8 +69,45 @@ export function Products({ items, onSelect }: ProductsProps) {
             />
           ))}
         </div>
+
+        {(canPrev || canNext) && (
+          <div className="mt-6 flex justify-end gap-2">
+            <RowButton label="Previous products" enabled={canPrev} onClick={() => step(-1)}>
+              <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+            </RowButton>
+            <RowButton label="Next products" enabled={canNext} onClick={() => step(1)}>
+              <ChevronRight className="h-[18px] w-[18px]" aria-hidden="true" />
+            </RowButton>
+          </div>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Round arrow under the row. It stays focusable at the end of the row, so the keyboard doesn't lose its place */
+function RowButton({
+  label,
+  enabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  enabled: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-controls="products-row"
+      aria-disabled={!enabled}
+      onClick={enabled ? onClick : undefined}
+      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-paper/20 text-paper transition-colors hover:bg-ink-3 md:h-9 md:w-9 aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -38,7 +119,7 @@ function ProductCard({
   onSelect: (project: Project) => void;
 }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[20px] border border-paper/8 bg-ink-2 transition-colors hover:border-paper/25">
+    <article className="group relative flex flex-col overflow-hidden rounded-[20px] border border-paper/8 bg-ink-2 transition-colors hover:border-paper/25 w-[86%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)_/_2)] md:w-[calc((100%_-_3rem)_/_3)]">
       <div
         className="flex h-[236px] items-center justify-center overflow-hidden p-6"
         style={{ background: project.background }}

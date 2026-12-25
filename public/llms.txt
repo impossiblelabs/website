@@ -15,6 +15,7 @@ ImpossibleLabs is a tech studio by OxMarco. We turn absurd ideas into reality, c
 
 ## Products
 
+- [Malti Sans](https://maltisans.com): Malta’s own font, drawn by everyone. A free font made from letters that people draw with a finger on their phone, including the letters only Maltese has (Ċ ċ Ġ ġ Ħ ħ Ż ż). One of 90 characters per drawing, no account, in Maltese and English. The approved drawings of each character are averaged into one letter, and the font will be a free download.
 - [firstlook](https://firstlookroles.com): every new iGaming job in Europe, the moment it appears. Reads the careers pages of 130+ iGaming employers every hour and lists every open role on one page, stamped with when it first appeared. Honest dates, duplicates folded into one listing, per-employer hiring activity, AI summaries, a daily email digest and an MCP server for recruiters and AI agents. Code: https://github.com/mtrumpiskis/firstlook
 - [Quiesco](https://quiesco.rest): an open-source bedroom environment monitor that measures CO₂, temperature, humidity, light and noise, with an e-ink screen and a Bluetooth companion app. No Wi-Fi, no cloud. Hardware, firmware and app: https://github.com/OxMarco/Quiesco
 - [BlueBaħar](https://bluebahar.com): notices to mariners, hazards, restricted zones, protected areas and weather forecasts around Malta on one map. Free on iOS and Android, no account, no ads.
