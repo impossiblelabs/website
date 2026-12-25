@@ -17,6 +17,11 @@ const SOCIAL = [
     Icon: XIcon,
   },
   {
+    label: "ImpossibleLabs on X",
+    href: "https://x.com/impossiblelabs_",
+    Icon: XIcon,
+  },
+  {
     label: "OxMarco on GitHub",
     href: "https://github.com/OxMarco",
     Icon: Github,

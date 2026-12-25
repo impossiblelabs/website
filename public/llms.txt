@@ -29,6 +29,7 @@ Hardware and radio projects, all open source: Lyft (gym tracker for powerlifters
 - Author: OxMarco
 - GitHub: https://github.com/OxMarco
 - Company Github: https://github.com/impossiblelabs
+- Company X: https://x.com/impossiblelabs_
 
 ## Technical Stack
 
