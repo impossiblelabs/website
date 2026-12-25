@@ -13,8 +13,19 @@ export type Project = {
   background?: string;
 };
 
-// Shipped products with real users, shown first and larger
+// Shipped products with real users, shown first and larger, newest first.
+// The row shows three at a time and scrolls sideways for the rest
 export const products: Project[] = [
+  {
+    title: "Malti Sans",
+    description:
+      "Malta’s own font, drawn by everyone: draw one letter with your finger and help make a free font with Ċ, Ġ, Ħ and Ż",
+    image: "/projects/maltisans.png",
+    background: "#1d56b8",
+    markdown: "/projects/maltisans.md",
+    website: "https://maltisans.com",
+    tags: ["Community font"],
+  },
   {
     title: "firstlook",
     description:
