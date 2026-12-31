@@ -1,0 +1,15 @@
+---
+import Pill from "@/components/Pill.astro";
+import Layout from "@/layouts/Layout.astro";
+import { SITE } from "@/lib/site";
+---
+
+<Layout title={`Page not found | ${SITE.name}`} description="This page doesn’t exist" noindex>
+  <section class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-20 md:px-10 md:py-32">
+    <h1 class="font-display text-[36px] leading-[1.04] font-bold tracking-[-0.03em] md:text-[58px]">
+      This page is impossible
+    </h1>
+    <p class="text-lg leading-relaxed text-mist md:text-[21px]">It doesn’t exist, or it moved somewhere else</p>
+    <Pill href="/#products" primary size="lg">See the products</Pill>
+  </section>
+</Layout>

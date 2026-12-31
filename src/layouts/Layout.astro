@@ -1,0 +1,86 @@
+---
+import "@/styles/global.css";
+import { Font } from "astro:assets";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import { SITE } from "@/lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  /** What link previews show, when it should differ from the title */
+  shareTitle?: string;
+  /** 1200x630, as a path on this site */
+  shareImage?: string;
+  shareImageAlt?: string;
+  /** Schema.org nodes for search engines */
+  schema?: Record<string, unknown>[];
+  /** Keep the page out of search results */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  shareTitle = title,
+  shareImage = "/og-card.png",
+  shareImageAlt = "The ImpossibleLabs Penrose triangle mark with the tagline building absurd products for fun",
+  schema = [],
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const share = new URL(shareImage, Astro.site).href;
+// "<" is escaped so that no text can close the script tag
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": schema }).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <meta name="robots" content="index, follow, max-image-preview:large" />
+          <link rel="canonical" href={canonical} />
+        </>
+      )
+    }
+
+    <meta name="theme-color" content="#0b2a4a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareImageAlt} />
+    <meta property="og:site_name" content={SITE.altName} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@impossiblelabs_" />
+
+    <Font cssVariable="--font-unbounded" preload={[{ subset: "latin" }]} />
+    <Font cssVariable="--font-albert-sans" preload={[{ subset: "latin" }]} />
+    {schema.length > 0 && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body>
+    <div class="min-h-screen">
+      <Header />
+      <main><slot /></main>
+      <Footer />
+    </div>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+---
+import Icon from "@/components/Icon.astro";
+import ProductCard from "@/components/ProductCard.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { getProjects } from "@/lib/projects";
+
+const products = await getProjects("products");
+
+const arrow =
+  "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-paper/20 text-paper transition-colors hover:bg-ink-3 md:h-9 md:w-9 aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent";
+---
+
+<section id="products" class="scroll-mt-16 border-t border-line md:scroll-mt-[72px]">
+  <div class="mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
+    <SectionHeading title="Products" blurb="Shipped, and in people’s hands" />
+    {/* One row that scrolls sideways: three cards on a desktop, two on a tablet, one and a peek of the next on a phone.
+        Below md the row runs to the screen edges, so the peek is cut by the screen and not by the gutter */}
+    <div
+      id="products-row"
+      class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto overscroll-x-contain px-5 md:mx-0 md:scroll-px-0 md:px-0"
+    >
+      {products.map((project) => <ProductCard project={project} />)}
+    </div>
+
+    {/* The script shows the arrows while the row has more cards than fit.
+        They stay focusable at the ends of the row, so the keyboard doesn't lose its place */}
+    <div id="products-arrows" class="mt-6 flex justify-end gap-2" hidden>
+      <button type="button" data-step="-1" aria-label="Previous products" aria-controls="products-row" class={arrow}>
+        <Icon name="chevron-left" class="h-[18px] w-[18px]" />
+      </button>
+      <button type="button" data-step="1" aria-label="Next products" aria-controls="products-row" class={arrow}>
+        <Icon name="chevron-right" class="h-[18px] w-[18px]" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const row = document.getElementById("products-row")!;
+  const arrows = document.getElementById("products-arrows")!;
+  const [previous, next] = arrows.querySelectorAll("button");
+
+  const update = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    const canGoBack = row.scrollLeft > 1;
+    const canGoOn = row.scrollLeft < max - 1;
+    previous.ariaDisabled = String(!canGoBack);
+    next.ariaDisabled = String(!canGoOn);
+    arrows.hidden = !canGoBack && !canGoOn;
+  };
+
+  row.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(row);
+
+  arrows.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest("button");
+    const card = row.firstElementChild;
+    if (!button || !card || button.ariaDisabled === "true") return;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollBy({
+      left: Number(button.dataset.step) * (card.getBoundingClientRect().width + gap),
+      behavior: calm ? "auto" : "smooth",
+    });
+  });
+</script>

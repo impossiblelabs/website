@@ -1,0 +1,144 @@
+---
+import Icon from "@/components/Icon.astro";
+
+const label = "text-sm font-medium text-mist";
+const field =
+  "w-full rounded-xl border border-paper/15 bg-ink px-3.5 text-base text-paper transition-colors focus:border-accent focus:outline-none disabled:opacity-60 aria-invalid:border-[#ff9b9b]";
+---
+
+{/* data-status is idle, sending, sent or error, and decides which button text and message show */}
+<form
+  id="contact"
+  novalidate
+  data-status="idle"
+  class="group/form flex scroll-mt-20 flex-col gap-4 rounded-[20px] border border-paper/8 bg-ink-2 p-6 md:scroll-mt-24 md:p-8"
+>
+  <h3 class="mb-1 font-display text-[22px] font-bold tracking-[-0.02em]">Get in touch</h3>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label for="contact-name" class={label}>Name</label>
+      <input
+        id="contact-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        placeholder="Ada"
+        required
+        class:list={[field, "h-12"]}
+      />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="contact-email" class={label}>Email</label>
+      <input
+        id="contact-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        placeholder="ada@example.com"
+        required
+        class:list={[field, "h-12"]}
+      />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <label for="contact-message" class={label}>Message</label>
+    <textarea
+      id="contact-message"
+      name="message"
+      rows="5"
+      placeholder="What are you building?"
+      required
+      class:list={[field, "min-h-[140px] resize-y py-3 leading-relaxed"]}></textarea>
+  </div>
+
+  <div class="mt-1 flex flex-wrap items-center gap-4">
+    <button
+      type="submit"
+      class="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-accent px-5 font-display text-sm font-semibold text-ink transition-colors hover:bg-accent-strong disabled:cursor-default disabled:opacity-60"
+    >
+      <Icon name="loader" class="hidden h-4 w-4 animate-spin group-data-[status=sending]/form:block" />
+      <span class="group-data-[status=sending]/form:hidden">Send message</span>
+      <span class="hidden group-data-[status=sending]/form:inline">Sending</span>
+    </button>
+
+    <p
+      id="contact-status"
+      role="status"
+      aria-live="polite"
+      class="inline-flex items-center gap-1.5 text-sm text-mist group-data-[status=error]/form:text-[#ff9b9b] group-data-[status=sent]/form:text-accent"
+    >
+      <Icon name="check" class="hidden h-4 w-4 group-data-[status=sent]/form:block" />
+      <span data-text>Replies usually take a few days</span>
+    </p>
+  </div>
+</form>
+
+<script>
+  type Status = "idle" | "sending" | "sent" | "error";
+  type Field = HTMLInputElement | HTMLTextAreaElement;
+
+  const form = document.getElementById("contact") as HTMLFormElement;
+  const text = form.querySelector("[data-text]")!;
+  const button = form.querySelector("button")!;
+  const fields = [...form.querySelectorAll<Field>("input, textarea")];
+
+  const setStatus = (status: Status, message = "Replies usually take a few days") => {
+    form.dataset.status = status;
+    text.textContent = message;
+    for (const control of [...fields, button]) control.disabled = status === "sending";
+  };
+
+  const setMissing = (field: Field, missing: boolean) => {
+    if (missing) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "contact-status");
+    } else {
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-describedby");
+    }
+  };
+
+  /** "name", "name and email", "name, email and a message" */
+  const listFields = (names: string[]) => {
+    const words = names.map((name) => (name === "message" ? "a message" : name));
+    return words.length === 1 ? words[0] : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+  };
+
+  for (const field of fields) {
+    field.addEventListener("input", () => {
+      if (field.value.trim()) setMissing(field, false);
+    });
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const empty = fields.filter((field) => !field.value.trim());
+    for (const field of fields) setMissing(field, empty.includes(field));
+    if (empty.length > 0) {
+      setStatus("error", `Fill in your ${listFields(empty.map((field) => field.name))}`);
+      empty[0].focus();
+      return;
+    }
+
+    const [name, email, message] = fields.map((field) => field.value);
+    setStatus("sending");
+    try {
+      // Loaded only when someone writes, so the page stays light for everyone else
+      const { default: emailjs } = await import("@emailjs/browser");
+      await emailjs.send(
+        "service_outlook",
+        "template_3rp5qai",
+        { from_name: name, from_email: email, message },
+        { publicKey: "LbDyYoEu-cDyN8TOY", limitRate: { id: "impossiblelabs_landing", throttle: 5000 } },
+      );
+      form.reset();
+      setStatus("sent", "Sent. You’ll hear back soon");
+    } catch (error) {
+      console.error("Email send failed:", error);
+      setStatus("error", "Sending failed. Try again in a moment, or reach out on GitHub");
+    }
+  });
+</script>
