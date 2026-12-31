@@ -1,0 +1,57 @@
+---
+import { Image } from "astro:assets";
+import Pill from "@/components/Pill.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { getProjects, projectPath } from "@/lib/projects";
+
+const projects = await getProjects("lab");
+---
+
+<section id="lab" class="scroll-mt-16 border-t border-line md:scroll-mt-[72px]">
+  <div class="mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
+    <SectionHeading
+      title="From the lab"
+      blurb="Hardware hacks and prototypes. Code, schematics and notes are on GitHub"
+    />
+    <ul class="border-t border-line lg:grid lg:grid-cols-2 lg:gap-x-10">
+      {
+        projects.map((project) => (
+          <li class="group relative -mx-3 grid grid-cols-[56px_minmax(0,1fr)] items-center gap-x-5 gap-y-3 rounded-[14px] border-b border-line px-3 py-5 transition-colors hover:bg-[#10355a] md:grid-cols-[72px_minmax(0,1fr)_auto] md:gap-6 lg:odd:last:col-span-2">
+            <Image
+              src={project.data.image}
+              alt=""
+              width={144}
+              height={144}
+              layout="none"
+              class="h-14 w-14 rounded-xl bg-ink-2 object-cover md:h-[72px] md:w-[72px]"
+            />
+
+            <div class="flex min-w-0 flex-col gap-1">
+              <h3 class="font-display text-[16px] font-semibold tracking-tight">
+                <a
+                  href={projectPath(project)}
+                  class="decoration-2 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:underline focus-visible:outline-none"
+                >
+                  {project.data.title}
+                </a>
+              </h3>
+              <p class="text-[15px] leading-relaxed text-mist">{project.data.description}</p>
+            </div>
+
+            {/* On phones the row leads to the project's page, which carries the GitHub link */}
+            {project.data.github && (
+              <Pill
+                href={project.data.github}
+                external
+                aria-label={`${project.data.title} on GitHub`}
+                class="relative z-10 hidden md:inline-flex"
+              >
+                GitHub
+              </Pill>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

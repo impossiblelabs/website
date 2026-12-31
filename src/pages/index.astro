@@ -1,0 +1,29 @@
+---
+import About from "@/components/About.astro";
+import Hero from "@/components/Hero.astro";
+import Lab from "@/components/Lab.astro";
+import Products from "@/components/Products.astro";
+import Layout from "@/layouts/Layout.astro";
+import { ORGANIZATION, SITE } from "@/lib/site";
+
+const website = {
+  "@type": "WebSite",
+  "@id": `${SITE.url}/#website`,
+  name: SITE.name,
+  alternateName: SITE.altName,
+  url: `${SITE.url}/`,
+  publisher: { "@id": ORGANIZATION["@id"] },
+};
+---
+
+<Layout
+  title={SITE.title}
+  description={SITE.description}
+  shareTitle="ImpossibleLabs - building absurd products for fun"
+  schema={[ORGANIZATION, website]}
+>
+  <Hero />
+  <Products />
+  <Lab />
+  <About />
+</Layout>

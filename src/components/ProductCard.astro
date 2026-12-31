@@ -1,0 +1,78 @@
+---
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Pill from "@/components/Pill.astro";
+import { projectPath, type Project } from "@/lib/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, description, image, background, tags, website, appStore, googlePlay, github } = project.data;
+
+// Icon buttons keep every card on one row; the project's page spells them out
+const links = [
+  { href: appStore, icon: "apple", label: `${title} on the App Store` },
+  { href: googlePlay, icon: "play", label: `${title} on Google Play` },
+  { href: github, icon: "github", label: `${title} on GitHub` },
+] as const;
+---
+
+<article
+  class="group relative flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-paper/8 bg-ink-2 transition-colors hover:border-paper/25 sm:w-[calc((100%_-_1.5rem)_/_2)] md:w-[calc((100%_-_3rem)_/_3)]"
+>
+  <div class="flex h-[236px] items-center justify-center overflow-hidden p-6" style={{ background }}>
+    <Image
+      src={image}
+      alt=""
+      width={Math.min(image.width, 640)}
+      sizes="(min-width: 768px) 320px, 80vw"
+      class="max-h-full w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+    />
+  </div>
+
+  <div class="flex flex-1 flex-col gap-3 p-6">
+    {
+      tags.length > 0 && (
+        <ul class="flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <li class="rounded-full border border-paper/15 px-2.5 py-0.5 text-xs font-medium text-mist">{tag}</li>
+          ))}
+        </ul>
+      )
+    }
+
+    <h3 class="font-display text-[19px] font-semibold tracking-tight">
+      {/* Stretched over the whole card; the links below sit above it */}
+      <a
+        href={projectPath(project)}
+        class="decoration-2 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:underline focus-visible:outline-none"
+      >
+        {title}
+      </a>
+    </h3>
+
+    <p class="text-[15px] leading-relaxed text-mist">{description}</p>
+
+    <div class="relative z-10 mt-auto flex flex-wrap gap-2 pt-2">
+      {
+        website && (
+          <Pill href={website} primary external>
+            Website
+          </Pill>
+        )
+      }
+      {
+        links.map(
+          ({ href, icon, label }) =>
+            href && (
+              <Pill href={href} size="icon" external aria-label={label} title={label}>
+                <Icon name={icon} class="h-[18px] w-[18px]" />
+              </Pill>
+            ),
+        )
+      }
+    </div>
+  </div>
+</article>
